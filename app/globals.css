@@ -24,3 +24,29 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Leaflet map: minimalist dark basemap canvas */
+.dark-map .leaflet-container {
+  background-color: #2b2b2b;
+}
+
+.dark-map .leaflet-popup-content-wrapper {
+  background-color: #1a1a1a;
+  color: #ededed;
+}
+
+.dark-map .leaflet-popup-tip {
+  background-color: #1a1a1a;
+}
+
+/* Custom marker styles */
+.custom-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* PRD: \"Ink on paper\" effect for Blueprint map.
+   Keep contrast boost but remove grayscale so category colors stay visible. */
+.mapboxgl-canvas {
+  filter: contrast(110%);
+}
