@@ -19,6 +19,7 @@ export async function POST(request: NextRequest) {
 
     const { error } = await adminClient
       .from("incidents")
+      // @ts-ignore
       .update({ status: "Verified" })
       .eq("id", id);
 

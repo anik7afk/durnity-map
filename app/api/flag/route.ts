@@ -10,6 +10,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Insert flag
+    // @ts-ignore
     const { error } = await supabase.from("flags").insert({
       incident_id,
       reason,

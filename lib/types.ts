@@ -90,9 +90,9 @@ export interface IncidentSubmission {
   description: string;
   latitude: number;
   longitude: number;
-  division?: string;
-  district?: string;
-  thana?: string;
+  division?: string | null;
+  district?: string | null;
+  thana?: string | null;
   category: IncidentCategory;
   evidence_urls: string[];
   incident_date: string;

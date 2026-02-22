@@ -11,12 +11,14 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const { data: incident } = await supabase
+  const { data } = await supabase
     .from("incidents")
     .select("title, description, district, thana")
     .eq("id", id)
     .eq("status", "Verified")
     .single();
+
+  const incident = data as any;
 
   if (!incident) {
     return {
@@ -49,12 +51,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ReportPage({ params }: PageProps) {
   const { id } = await params;
 
-  const { data: incident, error } = await supabase
+  const { data, error } = await supabase
     .from("incidents")
     .select("*")
     .eq("id", id)
     .eq("status", "Verified")
     .single();
+
+  const incident = data as any;
 
   if (error || !incident) {
     notFound();
