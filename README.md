@@ -219,7 +219,7 @@ Row Level Security (RLS) is enabled on all tables. The public can only read `Ver
 
 ## Contributing
 
-Contributions are welcome. Please open an issue or pull request.
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request, and review our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Areas where help is especially appreciated:
 
@@ -228,6 +228,16 @@ Areas where help is especially appreciated:
 - **Bengali UI** — translate the interface into Bengali (বাংলা)
 - **Rate limiting** — add middleware to prevent submission spam
 - **Signed storage URLs** — replace public evidence URLs with time-limited signed URLs
+
+---
+
+## License
+
+This project is licensed under the **GNU General Public License v3.0**.
+
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+
+You are free to use, modify, and distribute this software, but any derivative work must also be released under the GPL v3. See the [LICENSE](LICENSE) file for full details.
 
 ---
 
