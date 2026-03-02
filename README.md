@@ -1,3 +1,5 @@
+![Durniti Map](public/banner.png)
+
 # Durniti Map — দুর্নীতি ম্যাপ
 
 An open-source, crowd-sourced, and fully anonymous platform for mapping political violence, corruption, and abuse of power across Bangladesh.
@@ -226,12 +228,6 @@ Areas where help is especially appreciated:
 - **Bengali UI** — translate the interface into Bengali (বাংলা)
 - **Rate limiting** — add middleware to prevent submission spam
 - **Signed storage URLs** — replace public evidence URLs with time-limited signed URLs
-
----
-
-## License
-
-[MIT](LICENSE)
 
 ---
 
