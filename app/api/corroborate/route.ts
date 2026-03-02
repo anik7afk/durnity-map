@@ -22,7 +22,6 @@ export async function POST(request: NextRequest) {
     }
 
     // Insert corroboration
-    // @ts-ignore
     const { error } = await supabase.from("corroborations").insert({
       incident_id,
       fingerprint_hash,

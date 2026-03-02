@@ -1,5 +1,7 @@
-// This file will be generated from Supabase schema
-// For now, defining basic types based on PRD requirements
+/**
+ * Hand-maintained Supabase database types.
+ * Run `npx supabase gen types typescript --project-id <id>` to auto-generate in future.
+ */
 
 export type Json =
   | string
@@ -9,12 +11,12 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type IncidentCategory = string;
-
 export type IncidentStatus = "Pending" | "Verified" | "Rejected";
 
 export interface Database {
   public: {
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
     Tables: {
       incidents: {
         Row: {
@@ -26,7 +28,7 @@ export interface Database {
           division: string | null;
           district: string | null;
           thana: string | null;
-          category: IncidentCategory;
+          category: string;
           evidence_urls: string[];
           status: IncidentStatus;
           admin_notes: string | null;
@@ -42,7 +44,7 @@ export interface Database {
           division?: string | null;
           district?: string | null;
           thana?: string | null;
-          category: IncidentCategory;
+          category: string;
           evidence_urls?: string[];
           status?: IncidentStatus;
           admin_notes?: string | null;
@@ -58,13 +60,14 @@ export interface Database {
           division?: string | null;
           district?: string | null;
           thana?: string | null;
-          category?: IncidentCategory;
+          category?: string;
           evidence_urls?: string[];
           status?: IncidentStatus;
           admin_notes?: string | null;
           created_at?: string;
           incident_date?: string;
         };
+        Relationships: [];
       };
       blocked_fingerprints: {
         Row: {
@@ -85,6 +88,7 @@ export interface Database {
           created_at?: string;
           reason?: string | null;
         };
+        Relationships: [];
       };
       corroborations: {
         Row: {
@@ -105,6 +109,7 @@ export interface Database {
           fingerprint_hash?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       flags: {
         Row: {
@@ -128,6 +133,7 @@ export interface Database {
           fingerprint_hash?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
     };
   };

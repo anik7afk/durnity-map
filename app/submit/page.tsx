@@ -112,7 +112,6 @@ export default function SubmitPage() {
         evidence_urls: evidenceUrls,
       };
 
-      // @ts-ignore
       const { error: insertError } = await supabase.from("incidents").insert({
         ...submission,
         status: "Pending",

@@ -31,7 +31,7 @@ export default function HomePage() {
         .order("incident_date", { ascending: false });
 
       if (error) throw error;
-      setIncidents(data || []);
+      setIncidents((data || []) as unknown as Incident[]);
     } catch (error) {
       console.error("Error loading incidents:", error);
     } finally {

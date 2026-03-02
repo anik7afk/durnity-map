@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase";
+import type { IncidentStatus } from "@/lib/database.types";
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
     let query = adminClient.from("incidents").select("*").order("created_at", { ascending: false });
 
     if (filter !== "All") {
-      query = query.eq("status", filter);
+      query = query.eq("status", filter as IncidentStatus);
     }
 
     const { data, error } = await query;

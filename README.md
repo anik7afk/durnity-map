@@ -1,247 +1,240 @@
-# Durniti Map
+# Durniti Map — দুর্নীতি ম্যাপ
 
-A crowd-sourced, anonymous platform for visualizing corruption incidents across Bangladesh. Built with Next.js, Supabase, and Leaflet.
+An open-source, crowd-sourced, and fully anonymous platform for mapping political violence, corruption, and abuse of power across Bangladesh.
+
+**Durniti** (দুর্নীতি) means *corruption* in Bengali.
+
+This project went viral(almost) after I posted a demo on Instagram — so I decided to open-source it for anyone who wants to contribute or build on top of it.
+
+**Watch the demo:** [instagram.com/p/DUrFmAmE11R](https://www.instagram.com/p/DUrFmAmE11R/)
+
+> All submissions are anonymous. Reports are reviewed by an admin before appearing on the map.
+
+---
 
 ## Features
 
-- **Interactive Map**: Full-screen map of Bangladesh with color-coded incident pins
-- **Anonymous Submissions**: Submit reports without registration or login
-- **Case Files**: Detailed blog-style pages for each verified incident
-- **Admin Dashboard**: Single-admin triage system for reviewing submissions
-- **Privacy First**: No IP logging, anonymous submissions, EXIF stripping
-- **SEO Optimized**: Dynamic metadata for search engine indexing
+- **Interactive map** powered by Mapbox GL JS, showing verified incidents as color-coded dots
+- **60+ political parties** each with a unique color — filter by party on the homepage
+- **Anonymous submissions** — no account, no login, no IP logging required
+- **Evidence upload** — attach images (JPG/PNG) or audio (MP3/WAV) to reports
+- **Corroboration** — other users can corroborate verified reports
+- **Admin dashboard** — approve or reject pending submissions via a protected route
+- **SEO-optimized case files** — each verified incident gets its own shareable page at `/report/[id]`
+
+---
 
 ## Tech Stack
 
-- **Frontend**: Next.js 16 (App Router), React 19, TypeScript
-- **Styling**: Tailwind CSS v4
-- **Map**: Leaflet with OpenStreetMap
-- **Backend**: Supabase (PostgreSQL + Storage)
-- **CAPTCHA**: Cloudflare Turnstile
+| | |
+|---|---|
+| Framework | [Next.js 16](https://nextjs.org) (App Router), React 19, TypeScript |
+| Styling | [Tailwind CSS v4](https://tailwindcss.com) |
+| Map | [Mapbox GL JS v3](https://docs.mapbox.com/mapbox-gl-js/) |
+| Database & Storage | [Supabase](https://supabase.com) (PostgreSQL + Storage) |
+| Deployment | [Vercel](https://vercel.com) |
 
-## Setup Instructions
+---
 
-### 1. Prerequisites
+## Getting Started
 
-- Node.js 18+ and npm
-- A Supabase account and project
-- (Optional) Cloudflare Turnstile account for CAPTCHA
+### Prerequisites
 
-### 2. Install Dependencies
+- Node.js 18+
+- A [Supabase](https://supabase.com) project
+- A [Mapbox](https://account.mapbox.com) account and public access token
+
+### 1. Clone
+
+```bash
+git clone https://github.com/sajided/durnity-map.git
+cd durnity-map
+```
+
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Set Up Supabase
-
-1. Create a new Supabase project at [supabase.com](https://supabase.com)
-2. Go to SQL Editor and run the migration file:
-   ```sql
-   -- Copy and paste contents from supabase/migrations/001_initial_schema.sql
-   ```
-3. Create a storage bucket named `evidence`:
-   - Go to Storage → Create Bucket
-   - Name: `evidence`
-   - Public: No (private bucket)
-   - File size limit: 10MB (adjust as needed)
-
-### 4. Configure Environment Variables
-
-Copy `.env.example` to `.env.local`:
+### 3. Configure environment variables
 
 ```bash
 cp .env.example .env.local
 ```
 
-Fill in your values:
+Fill in `.env.local`:
 
 ```env
-# Supabase Configuration
+# Supabase
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key   # server-side only
 
-# Admin Configuration (Server-side only)
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+# Admin dashboard password
+ADMIN_SECRET=a_strong_random_secret
+NEXT_PUBLIC_ADMIN_SECRET=a_strong_random_secret
 
-# Admin Authentication
-ADMIN_SECRET=your_secret_admin_password
-NEXT_PUBLIC_ADMIN_SECRET=your_secret_admin_password
-
-# CAPTCHA (Cloudflare Turnstile) - Optional for development
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=your_turnstile_site_key
-TURNSTILE_SECRET_KEY=your_turnstile_secret_key
+# Mapbox
+NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN=pk.your_mapbox_token
+NEXT_PUBLIC_MAPBOX_STYLE_URL=mapbox://styles/mapbox/dark-v11
 ```
 
-**Important Security Notes:**
-- `SUPABASE_SERVICE_ROLE_KEY` should NEVER be exposed to the client
-- `ADMIN_SECRET` should be a strong, random password
-- In production, use environment variables set in your hosting platform
+> `SUPABASE_SERVICE_ROLE_KEY` is used only in server-side API routes — it is never sent to the browser.
 
-### 5. Run Database Migration
+### 4. Set up the database
 
-In Supabase SQL Editor, run:
+In your Supabase project, open the **SQL Editor** and run the migration files in order:
 
-```sql
--- See supabase/migrations/001_initial_schema.sql
-```
+1. `supabase/migrations/001_initial_schema.sql` — creates all tables and RLS policies
+2. `supabase/migrations/002_category_text_and_party_list.sql` — migrates the `category` column to `TEXT`
 
-This creates:
-- `incidents` table
-- `blocked_fingerprints` table
-- `corroborations` table
-- `flags` table
-- RLS policies
+Then create a **Storage bucket**:
 
-### 6. Run Development Server
+- Name: `evidence`
+- Public: **No** (private)
+- Recommended file size limit: 10 MB
+
+### 5. Run the dev server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
+
+---
 
 ## Project Structure
 
 ```
 app/
-  ├── page.tsx                 # Homepage with map
-  ├── submit/
-  │   ├── page.tsx             # Submission form
-  │   └── success/
-  │       └── page.tsx         # Success page
-  ├── report/
-  │   └── [id]/
-  │       ├── page.tsx         # Report detail page (SSR)
-  │       └── ReportClient.tsx # Client component
-  ├── secret-login-882/
-  │   └── page.tsx             # Admin dashboard
-  └── api/
-      ├── verify-captcha/      # CAPTCHA verification
-      ├── corroborate/         # Corroboration endpoint
-      ├── flag/                 # Flag endpoint
-      └── admin/
-          ├── approve/          # Admin approve
-          └── reject/           # Admin reject
+├── page.tsx                    # Homepage — full-screen map with search and party filter
+├── submit/
+│   ├── page.tsx                # Anonymous incident submission form
+│   └── success/page.tsx        # Post-submission confirmation
+├── report/[id]/
+│   ├── page.tsx                # SSR incident detail page (SEO metadata)
+│   └── ReportClient.tsx        # Client-side detail view with corroboration
+├── secret-login-882/
+│   └── page.tsx                # Admin dashboard (login + triage)
+└── api/
+    ├── corroborate/            # POST — add a corroboration
+    ├── flag/                   # POST — flag a report
+    └── admin/
+        ├── incidents/          # GET  — list incidents (admin)
+        ├── approve/            # POST — approve an incident
+        └── reject/             # POST — reject an incident
 
 components/
-  ├── Map.tsx                  # Main map component
-  ├── LocationPicker.tsx       # Location picker for submissions
-  └── Turnstile.tsx            # CAPTCHA component
+├── Map.tsx                     # Mapbox GL JS map with GeoJSON incident layer
+├── LocationPickerMap.tsx       # Mapbox location picker used in the submit form
+└── IncidentDrawer.tsx          # Side drawer shown when a map dot is clicked
 
 lib/
-  ├── supabase.ts              # Supabase client
-  ├── types.ts                 # TypeScript types
-  └── database.types.ts        # Database types
+├── supabase.ts                 # Supabase client (anon) + admin client (service role)
+├── types.ts                    # App types, INCIDENT_ENTITIES, CATEGORY_LABELS/COLORS
+└── database.types.ts           # Supabase schema types (hand-maintained)
 
-supabase/
-  └── migrations/
-      └── 001_initial_schema.sql
+supabase/migrations/
+├── 001_initial_schema.sql      # Tables, enums, indexes, RLS policies
+└── 002_category_text_and_party_list.sql
 ```
 
-## Usage
+---
 
-### Submitting a Report
+## How It Works
 
-1. Click "Report Incident" on the homepage
-2. Fill in the form:
-   - Title
-   - Location (click on map to set)
-   - Category
-   - Date of incident
-   - Description
-   - Evidence (images/audio)
-3. Complete CAPTCHA verification
-4. Submit
+### Submitting a report
 
-Reports are set to `Pending` status and require admin approval.
+1. Click the **+** floating button on the homepage
+2. Fill in: title, location (click the map to pin), accused party, date of incident, description, and optional evidence files
+3. Submit — the report enters `Pending` status and waits for admin review
 
-### Admin Dashboard
+### Admin review
 
-1. Navigate to `/secret-login-882`
-2. Enter admin password
-3. Review pending incidents
-4. Approve or reject submissions
+1. Go to `/secret-login-882`
+2. Enter your `ADMIN_SECRET` password
+3. Review pending submissions and **Approve** or **Reject**
 
-**Important**: Change the admin route path in production!
+Approved incidents become `Verified` and appear on the public map.
 
-### Viewing Reports
+**Change the admin URL path before deploying.**
 
-- Click any pin on the map to see details
-- Or visit `/report/[id]` directly
-- Only `Verified` incidents are visible to the public
+### Viewing reports
 
-## Security Considerations
+- Verified incidents appear as colored dots on the map, grouped by accused party
+- Click any dot to open the incident drawer
+- Click **Read Full Report** to view the full case file at `/report/[id]`
 
-### Privacy
+---
 
-- **No IP Logging**: The codebase explicitly avoids storing IP addresses
-- **Anonymous Submissions**: No user accounts or authentication required
-- **EXIF Stripping**: Should be implemented server-side before storing images (see Phase 1.7 in plan)
+## Category System
 
-### Admin Security
+Each incident is tagged with the accused party or entity. The full list is defined in `lib/types.ts` as `INCIDENT_ENTITIES` — a plain object mapping a slug key to a `label` and `color`.
 
-- Use a strong `ADMIN_SECRET` password
-- Change the admin route path (`/secret-login-882`) in production
-- Consider using Supabase Auth for admin instead of simple password
-- Use VPN/Tor when accessing admin dashboard
+The project ships with **60+ Bangladeshi political parties** plus three non-political categories:
 
-### Production Checklist
+| Key | Label |
+|---|---|
+| `govt_police` | Govt/Police |
+| `land_property` | Land/Property |
+| `unknown_other` | Unknown/Other |
 
-- [ ] Set all environment variables in hosting platform
-- [ ] Change admin route path
-- [ ] Enable Cloudflare "Under Attack" mode
-- [ ] Configure CORS properly
-- [ ] Set up EXIF stripping for image uploads
-- [ ] Enable rate limiting
-- [ ] Set up monitoring and alerts
-- [ ] Host servers outside Bangladesh (as per PRD)
+To add or modify a party, edit the `INCIDENT_ENTITIES` object in `lib/types.ts`. No migration is needed — the database stores the raw slug string.
 
-## Development
+---
 
-### Adding New Features
+## Database Schema
 
-The project follows the phased approach outlined in the PRD:
+| Table | Purpose |
+|---|---|
+| `incidents` | Main incident records — title, description, coordinates, category, status, evidence |
+| `corroborations` | Fingerprint-based corroborations tied to incidents |
+| `flags` | User flags for problematic reports (admin-only read) |
+| `blocked_fingerprints` | Banned device fingerprints |
 
-- **Phase 1 (MVP)**: Map, submissions, admin dashboard
-- **Phase 2 (Archive)**: Report detail pages, SEO
-- **Phase 3 (Filter)**: Advanced filters, corroboration
+Row Level Security (RLS) is enabled on all tables. The public can only read `Verified` incidents and submit new ones.
 
-### Database Schema
+---
 
-See `supabase/migrations/001_initial_schema.sql` for the complete schema.
+## Security & Privacy
 
-Key tables:
-- `incidents`: Main incident records
-- `corroborations`: User corroborations (fingerprint-based)
-- `flags`: User flags for problematic reports
-- `blocked_fingerprints`: Banned device fingerprints
+- No IP addresses are stored anywhere in the codebase
+- Submissions are anonymous; abuse prevention uses browser fingerprinting only
+- `SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_SECRET` are server-side only
+- The admin dashboard URL (`/secret-login-882`) should be changed before going live
 
-## Deployment
+### Production checklist
 
-### Vercel (Recommended)
+- [ ] Change the admin route path
+- [ ] Set all environment variables in your hosting platform
+- [ ] Implement server-side EXIF stripping for uploaded images (currently unimplemented)
+- [ ] Enable rate limiting on submission endpoints
+- [ ] Host outside Bangladesh for legal safety
 
-1. Push code to GitHub
-2. Import project in Vercel
-3. Add environment variables
-4. Deploy
-
-### Other Platforms
-
-The app can be deployed to any platform supporting Next.js:
-- Netlify
-- Railway
-- DigitalOcean App Platform
-- AWS Amplify
-
-## License
-
-See LICENSE file (if applicable)
+---
 
 ## Contributing
 
-This is a sensitive project. Please review the PRD (`prd.md`) for context before contributing.
+Contributions are welcome. Please open an issue or pull request.
 
-## Support
+Areas where help is especially appreciated:
 
-For issues or questions, please refer to the PRD document or create an issue in the repository.
+- **EXIF stripping** — strip metadata from uploaded images server-side before storing
+- **Searchable party dropdown** — replace the `<select>` with a searchable combobox
+- **Bengali UI** — translate the interface into Bengali (বাংলা)
+- **Rate limiting** — add middleware to prevent submission spam
+- **Signed storage URLs** — replace public evidence URLs with time-limited signed URLs
+
+---
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+## Disclaimer
+
+This platform exists to document and publicize corruption and political violence for public awareness. All reports are reviewed before publication. The project is not affiliated with any political party or organization.

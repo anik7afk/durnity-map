@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import type { Incident } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/lib/types";
@@ -10,7 +9,6 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
-  const router = useRouter();
 
   useEffect(() => {
     // Check if already authenticated
