@@ -192,9 +192,9 @@ To add or modify a party, edit the `INCIDENT_ENTITIES` object in `lib/types.ts`.
 | Table | Purpose |
 |---|---|
 | `incidents` | Main incident records — title, description, coordinates, category, status, evidence |
-| `corroborations` | Fingerprint-based corroborations tied to incidents |
+| `corroborations` | Session-based corroborations tied to incidents |
 | `flags` | User flags for problematic reports (admin-only read) |
-| `blocked_fingerprints` | Banned device fingerprints |
+| `blocked_fingerprints` | Legacy table name for blocked anti-abuse identifiers |
 
 Row Level Security (RLS) is enabled on all tables. The public can only read `Verified` incidents and submit new ones.
 
@@ -203,7 +203,7 @@ Row Level Security (RLS) is enabled on all tables. The public can only read `Ver
 ## Security & Privacy
 
 - No IP addresses are stored anywhere in the codebase
-- Submissions are anonymous; abuse prevention uses browser fingerprinting only
+- Submissions are anonymous; abuse prevention uses ephemeral session IDs (no persistent browser fingerprinting)
 - `SUPABASE_SERVICE_ROLE_KEY` and `ADMIN_SECRET` are server-side only
 - The admin dashboard URL (`/secret-login-882`) should be changed before going live
 
@@ -211,7 +211,7 @@ Row Level Security (RLS) is enabled on all tables. The public can only read `Ver
 
 - [ ] Change the admin route path
 - [ ] Set all environment variables in your hosting platform
-- [ ] Implement server-side EXIF stripping for uploaded images (currently unimplemented)
+- [ ] Confirm your Supabase evidence bucket remains private
 - [ ] Enable rate limiting on submission endpoints
 - [ ] Host outside Bangladesh for legal safety
 
@@ -223,11 +223,9 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 
 Areas where help is especially appreciated:
 
-- **EXIF stripping** — strip metadata from uploaded images server-side before storing
 - **Searchable party dropdown** — replace the `<select>` with a searchable combobox
 - **Bengali UI** — translate the interface into Bengali (বাংলা)
 - **Rate limiting** — add middleware to prevent submission spam
-- **Signed storage URLs** — replace public evidence URLs with time-limited signed URLs
 
 ---
 

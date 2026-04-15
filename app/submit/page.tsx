@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import { supabase } from "@/lib/supabase";
 import type { IncidentCategory, IncidentSubmission } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/lib/types";
+import SafetyBanner from "@/components/SafetyBanner";
+import QuickExit from "@/components/QuickExit";
 
 // Dynamically import Mapbox-based location picker
 const LocationPicker = dynamic(() => import("@/components/LocationPickerMap"), { ssr: false });
@@ -57,27 +59,23 @@ export default function SubmitPage() {
   const uploadFiles = async (): Promise<string[]> => {
     if (files.length === 0) return [];
 
-    const uploadedUrls: string[] = [];
+    const uploadedPaths: string[] = [];
     setUploading(true);
 
     try {
       for (const file of files) {
-        const fileExt = file.name.split(".").pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-        const filePath = `pending/${fileName}`;
+        const body = new FormData();
+        body.append("file", file);
 
-        const { data, error } = await supabase.storage
-          .from("evidence")
-          .upload(filePath, file, {
-            cacheControl: "3600",
-            upsert: false,
-          });
+        const res = await fetch("/api/upload", { method: "POST", body });
 
-        if (error) throw error;
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || "Upload failed");
+        }
 
-        // Get public URL (will be signed URL in production)
-        const { data: urlData } = supabase.storage.from("evidence").getPublicUrl(filePath);
-        uploadedUrls.push(urlData.publicUrl);
+        const { path } = await res.json();
+        uploadedPaths.push(path);
       }
     } catch (error) {
       console.error("Error uploading files:", error);
@@ -86,7 +84,7 @@ export default function SubmitPage() {
       setUploading(false);
     }
 
-    return uploadedUrls;
+    return uploadedPaths;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -131,13 +129,15 @@ export default function SubmitPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-black py-8 px-4">
+      <QuickExit />
       <div className="max-w-4xl mx-auto">
+        <SafetyBanner />
         <div className="bg-white dark:bg-gray-900 rounded-lg shadow-lg p-6 md:p-8">
           <h1 className="text-3xl font-bold mb-2 text-gray-900 dark:text-white">
             Report an Incident
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mb-6">
-            Your submission is anonymous. All reports are reviewed before publication.
+            Your submission is anonymous. We automatically strip metadata from uploaded files. All reports are reviewed before publication.
           </p>
 
           {error && (

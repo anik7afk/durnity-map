@@ -32,11 +32,9 @@ Priority areas (see README for context):
 
 | Area | Description |
 |---|---|
-| **EXIF stripping** | Strip metadata from uploaded images server-side before storing in Supabase |
 | **Searchable dropdown** | Replace the party `<select>` with a searchable combobox component |
 | **Bengali UI** | Translate the interface into Bengali (বাংলা) |
 | **Rate limiting** | Middleware to prevent submission spam on `/submit` |
-| **Signed storage URLs** | Replace public evidence URLs with time-limited signed URLs |
 | **Accessibility** | Keyboard navigation, screen reader support, color contrast |
 
 ---

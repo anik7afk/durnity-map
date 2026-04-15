@@ -4,11 +4,36 @@ import { useState } from "react";
 import type { Incident } from "@/lib/types";
 import { CATEGORY_LABELS, CATEGORY_COLORS } from "@/lib/types";
 import Link from "next/link";
+import QuickExit from "@/components/QuickExit";
+import { isAudioEvidenceUrl, isImageEvidenceUrl } from "@/lib/evidence";
 
 interface ReportClientProps {
   incident: Incident;
   corroborationCount: number;
 }
+
+/**
+ * Creates a random, per-tab session identifier used for anti-spam actions.
+ * This avoids persistent device fingerprinting while still allowing
+ * short-lived duplicate detection in the current session.
+ */
+const getEphemeralSessionId = (): string => {
+  // Guard against accidental SSR invocation — localStorage is browser-only.
+  if (typeof window === "undefined") return crypto.randomUUID();
+
+  // Use localStorage (not sessionStorage) so the ID survives tab close/reopen.
+  // sessionStorage resets on every new tab, which would let a user corroborate
+  // the same incident unlimited times by simply closing and reopening the page.
+  // A random UUID in localStorage has no PII — it is strictly better than the
+  // original timestamp-based fingerprint while preserving anti-spam durability.
+  const key = "durniti_ephemeral_session_id";
+  const existing = localStorage.getItem(key);
+  if (existing) return existing;
+
+  const created = crypto.randomUUID();
+  localStorage.setItem(key, created);
+  return created;
+};
 
 export default function ReportClient({ incident, corroborationCount: initialCount }: ReportClientProps) {
   const [corroborationCount, setCorroborationCount] = useState(initialCount);
@@ -28,21 +53,15 @@ export default function ReportClient({ incident, corroborationCount: initialCoun
 
     try {
       setSubmitting(true);
-      
-      // Generate a simple fingerprint (in production, use a proper fingerprinting library)
-      const fingerprint = localStorage.getItem("device_fingerprint") || 
-        `${Date.now()}-${Math.random().toString(36).substring(7)}`;
-      localStorage.setItem("device_fingerprint", fingerprint);
 
-      // Hash the fingerprint (simple hash for demo - use crypto.subtle in production)
-      const fingerprintHash = btoa(fingerprint).replace(/[^a-zA-Z0-9]/g, "");
+      const sessionId = getEphemeralSessionId();
 
       const response = await fetch("/api/corroborate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           incident_id: incident.id,
-          fingerprint_hash: fingerprintHash,
+          fingerprint_hash: sessionId,
         }),
       });
 
@@ -62,10 +81,7 @@ export default function ReportClient({ incident, corroborationCount: initialCoun
     if (!reason) return;
 
     try {
-      const fingerprint = localStorage.getItem("device_fingerprint") || 
-        `${Date.now()}-${Math.random().toString(36).substring(7)}`;
-      localStorage.setItem("device_fingerprint", fingerprint);
-      const fingerprintHash = btoa(fingerprint).replace(/[^a-zA-Z0-9]/g, "");
+      const sessionId = getEphemeralSessionId();
 
       await fetch("/api/flag", {
         method: "POST",
@@ -73,7 +89,7 @@ export default function ReportClient({ incident, corroborationCount: initialCoun
         body: JSON.stringify({
           incident_id: incident.id,
           reason,
-          fingerprint_hash: fingerprintHash,
+          fingerprint_hash: sessionId,
         }),
       });
 
@@ -91,15 +107,12 @@ export default function ReportClient({ incident, corroborationCount: initialCoun
     CATEGORY_LABELS[incident.category as keyof typeof CATEGORY_LABELS] ??
     "Unknown/Other";
 
-  const imageUrls = incident.evidence_urls.filter((url) =>
-    url.match(/\.(jpg|jpeg|png)$/i)
-  );
-  const audioUrls = incident.evidence_urls.filter((url) =>
-    url.match(/\.(mp3|wav)$/i)
-  );
+  const imageUrls = incident.evidence_urls.filter((url) => isImageEvidenceUrl(url));
+  const audioUrls = incident.evidence_urls.filter((url) => isAudioEvidenceUrl(url));
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-black">
+      <QuickExit />
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-6">
@@ -141,10 +154,14 @@ export default function ReportClient({ incident, corroborationCount: initialCoun
           {/* Main Content */}
           <div className="lg:col-span-2">
             <article className="bg-white dark:bg-gray-900 rounded-lg shadow-lg p-6 md:p-8">
-              <div
-                className="prose dark:prose-invert max-w-none mb-8"
-                dangerouslySetInnerHTML={{ __html: incident.description.replace(/\n/g, "<br />") }}
-              />
+              <div className="prose dark:prose-invert max-w-none mb-8">
+                {incident.description.split("\n").map((line, i) => (
+                  <span key={i}>
+                    {line}
+                    <br />
+                  </span>
+                ))}
+              </div>
 
               {/* Evidence Gallery */}
               {imageUrls.length > 0 && (

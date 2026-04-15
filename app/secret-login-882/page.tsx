@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
 import type { Incident } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/lib/types";
+import { isImageEvidenceUrl } from "@/lib/evidence";
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
@@ -324,7 +324,7 @@ function AdminDashboard() {
                       </label>
                       <div className="mt-2 grid grid-cols-2 gap-2">
                         {selectedIncident.evidence_urls.map((url, index) => {
-                          const isImage = url.match(/\.(jpg|jpeg|png)$/i);
+                          const isImage = isImageEvidenceUrl(url);
                           return (
                             <div key={index} className="relative">
                               {isImage ? (
